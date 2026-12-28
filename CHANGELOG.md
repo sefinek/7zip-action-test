@@ -1,0 +1,14 @@
+# Changelog
+
+## 📥・v0.0.6 (28.12.2026)
+### ✨ Changes
+1. Test of the emoji heading style.
+
+## [0.0.5] - 2026-12-28
+### Added
+- Release notes from `CHANGELOG.md`.
+- Table with SHA-256 checksums.
+- Additional 7z archive next to the ZIP archive.
+
+## [0.0.4] - 2026-12-28
+- This section must not appear in the newer releases.
