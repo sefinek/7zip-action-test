@@ -25,16 +25,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Pack photos
+      - name: Pack and release
         uses: sefinek/7zip-action@main
         with:
           source: photos
           destination: photos.zip
-
-      - name: Create a release
-        uses: sefinek/7zip-action/release@main
-        with:
-          files: photos.zip
-          tag: ${{ inputs.tag }}
-          draft: ${{ inputs.draft || false }}
+          release: true
+          release-tag: ${{ inputs.tag }}
+          release-draft: ${{ inputs.draft || false }}
           token: ${{ secrets.RELEASE_TOKEN || github.token }}
