@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.0.7] - 2026-12-28
+### Added
+- Banner at the top of the release notes.
+
 ## 📥・v0.0.6 (28.12.2026)
 ### ✨ Changes
 1. Test of the emoji heading style.

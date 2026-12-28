@@ -32,6 +32,10 @@ jobs:
           destination: photos.zip
           release: true
           release-tag: ${{ inputs.tag }}
+          release-banner-type: warning
+          release-banner: |
+            **To jest testowy release.**
+            Szczegóły w [repozytorium akcji](https://github.com/sefinek/7zip-action).
           release-changelog: CHANGELOG.md
           release-draft: ${{ inputs.draft || false }}
           token: ${{ secrets.RELEASE_TOKEN || github.token }}
