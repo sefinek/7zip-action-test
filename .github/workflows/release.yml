@@ -7,8 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Tag of the release
-        required: true
+        description: Tag of the release, the newest version from the changelog when empty
       draft:
         description: Save as a draft
         type: boolean

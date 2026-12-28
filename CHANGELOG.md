@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (29.12.2026)
+- This section must not appear in any release.
+
+## [0.1.0-rc.1] - 2026-12-28
+### Added
+- Release without a tag, with the version from the changelog.
+- Automatic detection of prereleases.
+
 ## [0.0.7] - 2026-12-28
 ### Added
 - Banner at the top of the release notes.
