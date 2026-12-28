@@ -1,0 +1,69 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Pack ZIP
+        id: zip
+        uses: sefinek/7zip-action@main
+        with:
+          source: photos
+          destination: output/photos.zip
+
+      - name: Pack cats to encrypted 7z
+        id: sevenzip
+        uses: sefinek/7zip-action@main
+        with:
+          source: photos
+          files: koty
+          exclude: nos.jpg
+          destination: output/cats.7z
+          format: 7z
+          password: test-password
+          args: -mmt=2
+
+      - name: Compare with the originals
+        shell: pwsh
+        env:
+          ZIP_PATH: ${{ steps.zip.outputs.path }}
+          SEVENZIP_PATH: ${{ steps.sevenzip.outputs.path }}
+        run: |
+          function Get-Hashes([string] $Folder) {
+            $root = (Resolve-Path -LiteralPath $Folder).Path
+            Get-ChildItem -LiteralPath $root -Recurse -File | ForEach-Object {
+              $name = [IO.Path]::GetRelativePath($root, $_.FullName).Replace('\', '/').Normalize()
+              "$name $((Get-FileHash -LiteralPath $_.FullName).Hash)"
+            }
+          }
+
+          Expand-Archive -LiteralPath $env:ZIP_PATH -DestinationPath unpacked/zip
+          7z x $env:SEVENZIP_PATH -ounpacked/7z -ptest-password -y
+          if ($LASTEXITCODE -ne 0) { throw 'The 7z archive cannot be unpacked.' }
+
+          $originals = @(Get-Hashes photos)
+          if ($originals.Count -ne 5) { throw "Expected 5 photos, found $($originals.Count)." }
+          $cats = @($originals | Where-Object { $_ -like 'koty/*' -and $_ -notlike 'koty/nos.jpg *' })
+          if (Compare-Object $originals @(Get-Hashes unpacked/zip)) { throw 'The ZIP archive differs from the originals.' }
+          if (Compare-Object $cats @(Get-Hashes unpacked/7z)) { throw 'The 7z archive differs from the originals.' }
+          Write-Host 'All photos match.'
